@@ -1,0 +1,315 @@
+import { useState, useRef, useEffect } from "react";
+
+const initialHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Vishwas Saxena | Developer & Product Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #6ee7b7;
+    --accent2: #818cf8;
+    --text: #e2e8f0;
+    --muted: #64748b;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 1.2rem 3rem; display: flex; justify-content: space-between; align-items: center; background: rgba(10,10,15,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+  .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--accent); letter-spacing: -0.5px; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; align-items: center; padding: 8rem 3rem 4rem; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -200px; right: -200px; width: 600px; height: 600px; background: radial-gradient(circle, rgba(110,231,183,0.07) 0%, transparent 70%); pointer-events: none; }
+  .hero::after { content: ''; position: absolute; bottom: -100px; left: -100px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(129,140,248,0.07) 0%, transparent 70%); pointer-events: none; }
+  .hero-content { max-width: 700px; }
+  .hero-tag { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(110,231,183,0.1); border: 1px solid rgba(110,231,183,0.2); padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.8rem; color: var(--accent); margin-bottom: 1.5rem; }
+  .hero-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 800; line-height: 1.1; letter-spacing: -2px; margin-bottom: 1rem; }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub { font-size: 1.1rem; color: var(--muted); max-width: 520px; margin-bottom: 2.5rem; }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn { padding: 0.75rem 1.8rem; border-radius: 8px; font-size: 0.9rem; font-weight: 600; text-decoration: none; cursor: pointer; border: none; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .btn-primary { background: var(--accent); color: #0a0a0f; }
+  .btn-primary:hover { background: #34d399; transform: translateY(-2px); }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* SECTIONS */
+  section { padding: 5rem 3rem; max-width: 1000px; margin: 0 auto; }
+  .section-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); margin-bottom: 0.75rem; }
+  .section-title { font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -1px; margin-bottom: 1rem; }
+  .section-desc { color: var(--muted); max-width: 560px; margin-bottom: 3rem; }
+
+  /* ABOUT */
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+  .about-text p { color: var(--muted); margin-bottom: 1rem; line-height: 1.8; }
+  .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--accent); }
+  .stat-label { font-size: 0.85rem; color: var(--muted); margin-top: 0.25rem; }
+
+  /* SKILLS */
+  .skills-grid { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .skill-tag { background: var(--surface); border: 1px solid var(--border); padding: 0.5rem 1.1rem; border-radius: 999px; font-size: 0.85rem; color: var(--text); transition: all 0.2s; }
+  .skill-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* PROJECTS */
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+  .project-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.8rem; transition: all 0.3s; }
+  .project-card:hover { border-color: var(--accent2); transform: translateY(-4px); }
+  .project-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .project-card h3 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .project-card p { font-size: 0.875rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.2rem; }
+  .project-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .project-tag { background: rgba(129,140,248,0.1); color: var(--accent2); font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 4px; }
+
+  /* CONTACT */
+  .contact-box { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 3rem; text-align: center; position: relative; overflow: hidden; }
+  .contact-box::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 200px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .contact-box h2 { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; margin-bottom: 0.75rem; }
+  .contact-box p { color: var(--muted); margin-bottom: 2rem; }
+  .contact-links { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+  .contact-link { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.2rem; border: 1px solid var(--border); border-radius: 8px; color: var(--text); text-decoration: none; font-size: 0.875rem; transition: all 0.2s; }
+  .contact-link:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* FOOTER */
+  footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); }
+
+  @media(max-width:768px) {
+    nav { padding: 1rem 1.5rem; }
+    .hero, section { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .about-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">VS</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-tag">Available for opportunities</div>
+    <h1>Hi, I'm <span>Vishwas</span><br/>Saxena.</h1>
+    <p class="hero-sub">Developer & Product Manager crafting full-stack web apps and intuitive digital experiences.</p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn btn-primary">View My Work</a>
+      <a href="#contact" class="btn btn-outline">Get In Touch</a>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">About Me</div>
+  <h2 class="section-title">Developer with a<br/>product mindset.</h2>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>I'm Vishwas Saxena, a passionate full-stack developer and product manager based in Ahmedabad, India. I love building web applications that solve real problems.</p>
+      <p>Currently focused on React-based frontends, MongoDB-backed APIs, and crafting seamless user experiences from concept to deployment.</p>
+    </div>
+    <div class="about-stats">
+      <div class="stat-card"><div class="stat-num">5+</div><div class="stat-label">Projects Built</div></div>
+      <div class="stat-card"><div class="stat-num">2+</div><div class="stat-label">Years Coding</div></div>
+      <div class="stat-card"><div class="stat-num">10+</div><div class="stat-label">Technologies</div></div>
+      <div class="stat-card"><div class="stat-num">∞</div><div class="stat-label">Curiosity</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">Skills</div>
+  <h2 class="section-title">My Tech Stack</h2>
+  <p class="section-desc">Tools and technologies I work with regularly.</p>
+  <div class="skills-grid">
+    <span class="skill-tag">React.js</span>
+    <span class="skill-tag">JavaScript</span>
+    <span class="skill-tag">Node.js</span>
+    <span class="skill-tag">MongoDB</span>
+    <span class="skill-tag">Express.js</span>
+    <span class="skill-tag">HTML & CSS</span>
+    <span class="skill-tag">Tailwind CSS</span>
+    <span class="skill-tag">REST APIs</span>
+    <span class="skill-tag">Git & GitHub</span>
+    <span class="skill-tag">Product Management</span>
+    <span class="skill-tag">Figma</span>
+    <span class="skill-tag">MongoDB Atlas</span>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">Projects</div>
+  <h2 class="section-title">Things I've Built</h2>
+  <p class="section-desc">A selection of my recent work and side projects.</p>
+  <div class="projects-grid">
+    <div class="project-card">
+      <div class="project-icon">✈️</div>
+      <h3>Travel Buddy</h3>
+      <p>Full-stack travel package discovery app with swipeable card UI and live API integration.</p>
+      <div class="project-tags"><span class="project-tag">React</span><span class="project-tag">MongoDB</span><span class="project-tag">REST API</span></div>
+    </div>
+    <div class="project-card">
+      <div class="project-icon">💼</div>
+      <h3>Interview Platform</h3>
+      <p>Full-stack platform for sharing and liking interview questions across companies and roles.</p>
+      <div class="project-tags"><span class="project-tag">React</span><span class="project-tag">MongoDB Atlas</span><span class="project-tag">Express</span></div>
+    </div>
+    <div class="project-card">
+      <div class="project-icon">🏦</div>
+      <h3>Bank Records Manager</h3>
+      <p>React app for managing bank account records with full CRUD — add, edit, and delete.</p>
+      <div class="project-tags"><span class="project-tag">React</span><span class="project-tag">CRUD</span><span class="project-tag">JavaScript</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-box">
+    <h2>Let's Work Together</h2>
+    <p>Open to developer roles, product management, and freelance projects.</p>
+    <div class="contact-links">
+      <a href="mailto:vishwas@email.com" class="contact-link">📧 Email Me</a>
+      <a href="https://github.com" target="_blank" class="contact-link">🐙 GitHub</a>
+      <a href="https://linkedin.com" target="_blank" class="contact-link">💼 LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Built with ❤️ by Vishwas Saxena © 2025</p>
+</footer>
+
+</body>
+</html>`;
+
+export default function PortfolioEditor() {
+  const [code, setCode] = useState(initialHTML);
+  const [activeTab, setActiveTab] = useState("html");
+  const iframeRef = useRef(null);
+  const textareaRef = useRef(null);
+  const [copied, setCopied] = useState(false);
+  const [lineCount, setLineCount] = useState(0);
+
+  useEffect(() => {
+    setLineCount(code.split("\n").length);
+  }, [code]);
+
+  useEffect(() => {
+    if (iframeRef.current) {
+      const doc = iframeRef.current.contentDocument;
+      doc.open();
+      doc.write(code);
+      doc.close();
+    }
+  }, [code]);
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const start = e.target.selectionStart;
+      const end = e.target.selectionEnd;
+      const newCode = code.substring(0, start) + "  " + code.substring(end);
+      setCode(newCode);
+      setTimeout(() => {
+        e.target.selectionStart = e.target.selectionEnd = start + 2;
+      }, 0);
+    }
+  };
+
+  const copyCode = () => {
+    navigator.clipboard.writeText(code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const lines = Array.from({ length: lineCount }, (_, i) => i + 1);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", height: "100vh", background: "#0d0d14", fontFamily: "monospace", overflow: "hidden" }}>
+      {/* Top Bar */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0.6rem 1rem", background: "#111118", borderBottom: "1px solid #1e1e2e", flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          <div style={{ display: "flex", gap: "6px" }}>
+            <div style={{ width: 12, height: 12, borderRadius: "50%", background: "#ff5f57" }} />
+            <div style={{ width: 12, height: 12, borderRadius: "50%", background: "#febc2e" }} />
+            <div style={{ width: 12, height: 12, borderRadius: "50%", background: "#28c840" }} />
+          </div>
+          <span style={{ color: "#6ee7b7", fontFamily: "DM Sans, sans-serif", fontWeight: 700, fontSize: "0.85rem" }}>portfolio.html</span>
+        </div>
+        <div style={{ display: "flex", gap: "0.5rem" }}>
+          <button onClick={copyCode} style={{ padding: "0.35rem 0.9rem", background: copied ? "#6ee7b7" : "#1e1e2e", color: copied ? "#0a0a0f" : "#e2e8f0", border: "1px solid #2e2e3e", borderRadius: 6, fontSize: "0.75rem", cursor: "pointer", fontFamily: "DM Sans, sans-serif", fontWeight: 600, transition: "all 0.2s" }}>
+            {copied ? "✓ Copied!" : "Copy Code"}
+          </button>
+          <div style={{ padding: "0.35rem 0.9rem", background: "#1e1e2e", color: "#818cf8", border: "1px solid #2e2e3e", borderRadius: 6, fontSize: "0.75rem", fontFamily: "DM Sans, sans-serif" }}>
+            {lineCount} lines
+          </div>
+        </div>
+      </div>
+
+      {/* Split Panes */}
+      <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
+        {/* Left: Code Editor */}
+        <div style={{ width: "50%", display: "flex", flexDirection: "column", borderRight: "1px solid #1e1e2e", overflow: "hidden" }}>
+          <div style={{ padding: "0.4rem 1rem", background: "#111118", borderBottom: "1px solid #1e1e2e", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#6ee7b7" }} />
+            <span style={{ color: "#64748b", fontSize: "0.72rem", fontFamily: "DM Sans, sans-serif", textTransform: "uppercase", letterSpacing: "1px" }}>Editor</span>
+          </div>
+          <div style={{ display: "flex", flex: 1, overflow: "hidden", position: "relative" }}>
+            {/* Line Numbers */}
+            <div style={{ padding: "1rem 0.6rem 1rem 0.75rem", background: "#0d0d14", color: "#3a3a55", fontSize: "0.75rem", lineHeight: "1.6", textAlign: "right", userSelect: "none", overflowY: "hidden", minWidth: "2.8rem", borderRight: "1px solid #1a1a2a" }}>
+              {lines.map(n => <div key={n}>{n}</div>)}
+            </div>
+            {/* Textarea */}
+            <textarea
+              ref={textareaRef}
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              onKeyDown={handleKeyDown}
+              spellCheck={false}
+              style={{ flex: 1, padding: "1rem 0.75rem", background: "#0d0d14", color: "#c9d1d9", border: "none", outline: "none", resize: "none", fontSize: "0.75rem", lineHeight: "1.6", fontFamily: "'Fira Code', 'Courier New', monospace", overflowY: "auto", caretColor: "#6ee7b7" }}
+            />
+          </div>
+        </div>
+
+        {/* Right: Live Preview */}
+        <div style={{ width: "50%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+          <div style={{ padding: "0.4rem 1rem", background: "#111118", borderBottom: "1px solid #1e1e2e", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#818cf8" }} />
+            <span style={{ color: "#64748b", fontSize: "0.72rem", fontFamily: "DM Sans, sans-serif", textTransform: "uppercase", letterSpacing: "1px" }}>Live Preview</span>
+          </div>
+          <iframe ref={iframeRef} style={{ flex: 1, border: "none", background: "#fff" }} title="Portfolio Preview" sandbox="allow-scripts allow-same-origin" />
+        </div>
+      </div>
+
+      {/* Bottom Bar */}
+      <div style={{ padding: "0.35rem 1rem", background: "#111118", borderTop: "1px solid #1e1e2e", display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0 }}>
+        <span style={{ color: "#6ee7b7", fontSize: "0.7rem", fontFamily: "DM Sans, sans-serif" }}>✏️ Edit the code on the left — preview updates live</span>
+        <span style={{ color: "#64748b", fontSize: "0.7rem", fontFamily: "DM Sans, sans-serif" }}>Deploy free on Vercel or Netlify →</span>
+      </div>
+    </div>
+  );
+}
